@@ -38,7 +38,7 @@ export const parseArrayInput = (input) => {
   if (outOfRange !== undefined) {
     return {
       values: [],
-      error: `Werte müssen zwischen ${ARRAY_INPUT_MIN_VALUE} und ${ARRAY_INPUT_MAX_VALUE} liegen.`
+      error: `${outOfRange} liegt ausserhalb des Bereichs. Werte müssen zwischen ${ARRAY_INPUT_MIN_VALUE} und ${ARRAY_INPUT_MAX_VALUE} liegen.`
     };
   }
 

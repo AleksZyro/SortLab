@@ -47,7 +47,7 @@ describe('parseArrayInput', () => {
   it('rejects values outside the supported range', () => {
     expect(parseArrayInput('1, 120, 3')).toEqual({
       values: [],
-      error: 'Werte müssen zwischen -99 und 99 liegen.'
+      error: '120 liegt ausserhalb des Bereichs. Werte müssen zwischen -99 und 99 liegen.'
     });
   });
 });
