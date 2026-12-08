@@ -37,3 +37,9 @@ describe('synchronised comparison', () => {
     }
   );
 });
+it('shows 100 percent for a side without events', () => {
+  const idle = { input: [1], events: [] };
+  const [frame] = createComparisonTimeline(idle, idle);
+  expect(frame.leftProgress).toBe(100);
+  expect(frame.rightProgress).toBe(100);
+});
