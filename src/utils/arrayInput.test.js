@@ -31,6 +31,12 @@ describe('parseArrayInput', () => {
     expect(parseArrayInput(', ;\t,\n').error).toBe('Gib mindestens eine Zahl ein.');
   });
 
+  it('reports the actual number of values above the limit', () => {
+    expect(parseArrayInput(Array(65).fill('1').join(',')).error).toBe(
+      '65 Werte eingegeben. Maximal 64 sind erlaubt.'
+    );
+  });
+
   it('rejects decimal values', () => {
     expect(parseArrayInput('1, 2.5, 3')).toEqual({
       values: [],

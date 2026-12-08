@@ -17,7 +17,7 @@ export const parseArrayInput = (input) => {
   if (parts.length > ARRAY_INPUT_MAX_LENGTH) {
     return {
       values: [],
-      error: `Maximal ${ARRAY_INPUT_MAX_LENGTH} Werte sind erlaubt.`
+      error: `${parts.length} Werte eingegeben. Maximal ${ARRAY_INPUT_MAX_LENGTH} sind erlaubt.`
     };
   }
 
