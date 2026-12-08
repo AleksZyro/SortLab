@@ -27,6 +27,10 @@ describe('parseArrayInput', () => {
     });
   });
 
+  it('rejects pasted separators without any values', () => {
+    expect(parseArrayInput(', ;\t,\n').error).toBe('Gib mindestens eine Zahl ein.');
+  });
+
   it('rejects decimal values', () => {
     expect(parseArrayInput('1, 2.5, 3')).toEqual({
       values: [],

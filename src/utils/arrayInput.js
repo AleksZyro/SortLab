@@ -5,16 +5,14 @@ export const ARRAY_INPUT_MAX_VALUE = 99;
 export const formatArrayInput = (array) => array.join(', ');
 
 export const parseArrayInput = (input) => {
-  const trimmed = input.trim();
+  const parts = input.split(/[,\s;]+/).filter(Boolean);
 
-  if (!trimmed) {
+  if (!parts.length) {
     return {
       values: [],
       error: 'Gib mindestens eine Zahl ein.'
     };
   }
-
-  const parts = trimmed.split(/[,\s;]+/).filter(Boolean);
 
   if (parts.length > ARRAY_INPUT_MAX_LENGTH) {
     return {
