@@ -27,7 +27,7 @@ export const playbackReducer = (state, action) => {
     case 'pause':
       return { ...state, isPlaying: false };
     case 'advance': {
-      if (!state.isPlaying || state.frames.length === 0) {
+      if (!state.isPlaying || state.frames.length === 0 || action.expectedState !== state) {
         return state;
       }
       const lastIndex = state.frames.length - 1;
@@ -57,9 +57,12 @@ export const usePlayback = (delay, active = true) => {
       return undefined;
     }
 
-    const timeoutId = window.setTimeout(() => dispatch({ type: 'advance' }), delay);
+    const timeoutId = window.setTimeout(
+      () => dispatch({ type: 'advance', expectedState: state }),
+      delay
+    );
     return () => window.clearTimeout(timeoutId);
-  }, [active, delay, state.currentIndex, state.isPlaying]);
+  }, [active, delay, state]);
 
   return useMemo(() => {
     const lastIndex = state.frames.length - 1;
