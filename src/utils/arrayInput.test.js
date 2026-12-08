@@ -16,6 +16,10 @@ describe('parseArrayInput', () => {
     });
   });
 
+  it('accepts rows and tabs pasted from a spreadsheet', () => {
+    expect(parseArrayInput('5\t2\r\n-1\t8').values).toEqual([5, 2, -1, 8]);
+  });
+
   it('rejects empty input', () => {
     expect(parseArrayInput('  ')).toEqual({
       values: [],

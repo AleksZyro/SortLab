@@ -160,7 +160,8 @@ export function Controls({
           className={arrayInputError ? 'field-error' : 'field-hint'}
           aria-live="polite"
         >
-          {arrayInputError || 'Ganze Zahlen mit Komma, Leerschlag oder Semikolon trennen.'}
+          {arrayInputError ||
+            'Ganze Zahlen mit Komma, Leerschlag, Semikolon oder Zeilenumbruch trennen. Einfügen aus Tabellen ist möglich.'}
         </p>
         <button
           type="button"
