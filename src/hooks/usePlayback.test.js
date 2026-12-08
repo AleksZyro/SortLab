@@ -53,6 +53,21 @@ describe('playbackReducer', () => {
     expect(restarted.currentIndex).toBe(0);
   });
 
+  it('replaces an old position and duration when a new run has no events', () => {
+    const previous = { ...initialPlaybackState, frames, currentIndex: 2 };
+    const next = playbackReducer(previous, {
+      type: 'start',
+      frames: [frames[0]],
+      generationTimeMs: 1
+    });
+    expect(next).toEqual({
+      frames: [frames[0]],
+      currentIndex: 0,
+      isPlaying: false,
+      generationTimeMs: 1
+    });
+  });
+
   it('resets all playback state', () => {
     const reset = playbackReducer(
       { frames, currentIndex: 2, isPlaying: false, generationTimeMs: 1 },

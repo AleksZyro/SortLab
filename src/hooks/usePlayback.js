@@ -12,7 +12,11 @@ export const playbackReducer = (state, action) => {
     case 'start': {
       const frames = action.frames ?? state.frames;
       if (frames.length <= 1) {
-        return { ...state, frames, isPlaying: false };
+        return {
+          ...initialPlaybackState,
+          frames,
+          generationTimeMs: action.generationTimeMs ?? state.generationTimeMs
+        };
       }
 
       const isAtEnd = state.currentIndex >= frames.length - 1;
@@ -67,8 +71,12 @@ export const usePlayback = (delay, active = true) => {
   return useMemo(() => {
     const lastIndex = state.frames.length - 1;
     const hasStarted = state.frames.length > 0;
-    const isComplete = lastIndex > 0 && state.currentIndex === lastIndex;
-    const progress = lastIndex > 0 ? Math.round((state.currentIndex / lastIndex) * 100) : 0;
+    const isComplete = hasStarted && state.currentIndex === lastIndex;
+    const progress = isComplete
+      ? 100
+      : hasStarted
+        ? Math.round((state.currentIndex / lastIndex) * 100)
+        : 0;
 
     return {
       ...state,
