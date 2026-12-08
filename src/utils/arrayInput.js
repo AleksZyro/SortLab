@@ -5,21 +5,19 @@ export const ARRAY_INPUT_MAX_VALUE = 99;
 export const formatArrayInput = (array) => array.join(', ');
 
 export const parseArrayInput = (input) => {
-  const trimmed = input.trim();
+  const parts = input.split(/[,\s;]+/).filter(Boolean);
 
-  if (!trimmed) {
+  if (!parts.length) {
     return {
       values: [],
       error: 'Gib mindestens eine Zahl ein.'
     };
   }
 
-  const parts = trimmed.split(/[,\s;]+/).filter(Boolean);
-
   if (parts.length > ARRAY_INPUT_MAX_LENGTH) {
     return {
       values: [],
-      error: `Maximal ${ARRAY_INPUT_MAX_LENGTH} Werte sind erlaubt.`
+      error: `${parts.length} Werte eingegeben. Maximal ${ARRAY_INPUT_MAX_LENGTH} sind erlaubt.`
     };
   }
 
@@ -40,7 +38,7 @@ export const parseArrayInput = (input) => {
   if (outOfRange !== undefined) {
     return {
       values: [],
-      error: `Werte müssen zwischen ${ARRAY_INPUT_MIN_VALUE} und ${ARRAY_INPUT_MAX_VALUE} liegen.`
+      error: `${outOfRange} liegt ausserhalb des Bereichs. Werte müssen zwischen ${ARRAY_INPUT_MIN_VALUE} und ${ARRAY_INPUT_MAX_VALUE} liegen.`
     };
   }
 

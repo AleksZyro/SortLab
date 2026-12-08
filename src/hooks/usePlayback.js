@@ -12,7 +12,11 @@ export const playbackReducer = (state, action) => {
     case 'start': {
       const frames = action.frames ?? state.frames;
       if (frames.length <= 1) {
-        return { ...state, frames, isPlaying: false };
+        return {
+          ...initialPlaybackState,
+          frames,
+          generationTimeMs: action.generationTimeMs ?? state.generationTimeMs
+        };
       }
 
       const isAtEnd = state.currentIndex >= frames.length - 1;
@@ -27,7 +31,7 @@ export const playbackReducer = (state, action) => {
     case 'pause':
       return { ...state, isPlaying: false };
     case 'advance': {
-      if (!state.isPlaying || state.frames.length === 0) {
+      if (!state.isPlaying || state.frames.length === 0 || action.expectedState !== state) {
         return state;
       }
       const lastIndex = state.frames.length - 1;
@@ -57,15 +61,22 @@ export const usePlayback = (delay, active = true) => {
       return undefined;
     }
 
-    const timeoutId = window.setTimeout(() => dispatch({ type: 'advance' }), delay);
+    const timeoutId = window.setTimeout(
+      () => dispatch({ type: 'advance', expectedState: state }),
+      delay
+    );
     return () => window.clearTimeout(timeoutId);
-  }, [active, delay, state.currentIndex, state.isPlaying]);
+  }, [active, delay, state]);
 
   return useMemo(() => {
     const lastIndex = state.frames.length - 1;
     const hasStarted = state.frames.length > 0;
-    const isComplete = lastIndex > 0 && state.currentIndex === lastIndex;
-    const progress = lastIndex > 0 ? Math.round((state.currentIndex / lastIndex) * 100) : 0;
+    const isComplete = hasStarted && state.currentIndex === lastIndex;
+    const progress = isComplete
+      ? 100
+      : hasStarted
+        ? Math.round((state.currentIndex / lastIndex) * 100)
+        : 0;
 
     return {
       ...state,

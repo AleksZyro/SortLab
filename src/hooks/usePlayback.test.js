@@ -10,6 +10,14 @@ describe('playbackReducer', () => {
     expect(playbackReducer(initialPlaybackState, { type: 'advance' })).toBe(initialPlaybackState);
   });
 
+  it('ignores a tick from the run before a reset and restart', () => {
+    const started = playbackReducer(initialPlaybackState, { type: 'start', frames });
+    const reset = playbackReducer(started, { type: 'reset' });
+    const restarted = playbackReducer(reset, { type: 'start', frames });
+    const tick = { type: 'advance', expectedState: started };
+    expect(playbackReducer(restarted, tick)).toBe(restarted);
+  });
+
   it('preserves the position when paused immediately after starting', () => {
     const started = playbackReducer(initialPlaybackState, { type: 'start', frames });
     const paused = playbackReducer(started, { type: 'pause' });
@@ -29,7 +37,7 @@ describe('playbackReducer', () => {
 
   it('advances and stops on the final frame', () => {
     const started = { frames, currentIndex: 1, isPlaying: true, generationTimeMs: 1 };
-    const finished = playbackReducer(started, { type: 'advance' });
+    const finished = playbackReducer(started, { type: 'advance', expectedState: started });
 
     expect(finished.currentIndex).toBe(2);
     expect(finished.isPlaying).toBe(false);
@@ -43,6 +51,21 @@ describe('playbackReducer', () => {
     expect(resumed.currentIndex).toBe(1);
     expect(resumed.isPlaying).toBe(true);
     expect(restarted.currentIndex).toBe(0);
+  });
+
+  it('replaces an old position and duration when a new run has no events', () => {
+    const previous = { ...initialPlaybackState, frames, currentIndex: 2 };
+    const next = playbackReducer(previous, {
+      type: 'start',
+      frames: [frames[0]],
+      generationTimeMs: 1
+    });
+    expect(next).toEqual({
+      frames: [frames[0]],
+      currentIndex: 0,
+      isPlaying: false,
+      generationTimeMs: 1
+    });
   });
 
   it('resets all playback state', () => {
