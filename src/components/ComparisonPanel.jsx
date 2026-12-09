@@ -10,8 +10,9 @@ import {
 import { usePlayback } from '../hooks/usePlayback';
 import { runAlgorithm } from '../utils/sortAlgorithms';
 import { createIdleFrame } from '../utils/visualization';
+import { formatArrayInput, parseArrayInput } from '../utils/arrayInput';
 import { createComparisonTimeline } from '../utils/comparison';
-import { AlgorithmSelect, RangeField, PresetButtons } from './Controls';
+import { AlgorithmSelect, DatasetInput, RangeField, PresetButtons } from './Controls';
 import { SortVisualizer } from './SortVisualizer';
 const metrics = [
   ['comparisons', 'Vergleiche'],
@@ -22,13 +23,25 @@ const metrics = [
 export function ComparisonPanel({ active }) {
   const [algorithms, setAlgorithms] = useState(['bubble', 'quick']);
   const [dataset, setDataset] = useState(() => createRandomArray(DEFAULT_SIZE));
+  const [arrayInput, setArrayInput] = useState(() => formatArrayInput(dataset));
+  const [arrayError, setArrayError] = useState('');
   const [speed, setSpeed] = useState(DEFAULT_SPEED);
   const [runtimes, setRuntimes] = useState([]);
   const playback = usePlayback(speed, active);
   const applyDataset = (values) => {
     setDataset(values);
+    setArrayInput(formatArrayInput(values));
+    setArrayError('');
     setRuntimes([]);
     playback.reset();
+  };
+  const applyCustomDataset = () => {
+    const result = parseArrayInput(arrayInput);
+    if (result.error) {
+      setArrayError(result.error);
+      return;
+    }
+    applyDataset(result.values);
   };
   const selectAlgorithm = (index, key) => {
     setAlgorithms(algorithms.map((value, i) => (i === index ? key : value)));
@@ -116,6 +129,17 @@ export function ComparisonPanel({ active }) {
             includeRandom
           />
         </div>
+        <DatasetInput
+          id="compare-array-input"
+          value={arrayInput}
+          error={arrayError}
+          onChange={(value) => {
+            setArrayInput(value);
+            setArrayError('');
+          }}
+          onApply={applyCustomDataset}
+          disabled={playback.isPlaying}
+        />
         <details className="array-preview">
           <summary>Gemeinsamer Ausgangsdatensatz ({dataset.length} Werte)</summary>
           <p>{dataset.join(', ')}</p>
