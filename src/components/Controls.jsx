@@ -34,11 +34,13 @@ export const RangeField = ({
 }) => (
   <label className="field" htmlFor={id}>
     <span>
-      {label}: <output htmlFor={id}>{displayValue}</output>
+      <span id={id + '-label'}>{label}</span>: <span aria-hidden="true">{displayValue}</span>
     </span>
     <input
       id={id}
       type="range"
+      aria-labelledby={id + '-label'}
+      aria-valuetext={String(displayValue)}
       min={min}
       max={max}
       value={value}
