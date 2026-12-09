@@ -21,8 +21,7 @@ export const parseArrayInput = (input) => {
     };
   }
 
-  const values = parts.map((part) => Number(part));
-  const invalidPart = parts.find((part, index) => !Number.isInteger(values[index]));
+  const invalidPart = parts.find((part) => !/^[+-]?\d+$/.test(part));
 
   if (invalidPart) {
     return {
@@ -31,6 +30,7 @@ export const parseArrayInput = (input) => {
     };
   }
 
+  const values = parts.map((part) => Number(part));
   const outOfRange = values.find(
     (value) => value < ARRAY_INPUT_MIN_VALUE || value > ARRAY_INPUT_MAX_VALUE
   );
