@@ -37,6 +37,20 @@ describe('parseArrayInput', () => {
     );
   });
 
+  it.each(['0x10', '0b10', '2e1', '2.0', '+', '-'])(
+    'rejects non-decimal-integer notation %s',
+    (token) => {
+      expect(parseArrayInput(`1, ${token}`)).toEqual({
+        values: [],
+        error: `"${token}" ist keine ganze Zahl.`
+      });
+    }
+  );
+
+  it('accepts signed decimal values and leading zeroes', () => {
+    expect(parseArrayInput('+4 007 -03').values).toEqual([4, 7, -3]);
+  });
+
   it('rejects decimal values', () => {
     expect(parseArrayInput('1, 2.5, 3')).toEqual({
       values: [],

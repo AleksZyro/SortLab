@@ -6,7 +6,7 @@ SortLab is an interactive laboratory for sorting algorithms. The React applicati
 
 ![SortLab overview](docs/assets/sortlab-demo.png)
 
-Use a preset or enter up to 64 integers from −99 to 99. Pause, resume or compare two algorithms on the same input. Each tick advances one recorded event per side.
+Choose a preset or enter up to 64 integers from −99 to 99 in either workspace. Both algorithms in the comparison share the same dataset. Pause playback to inspect recorded events forwards or backwards. The two comparison lanes stay in sync.
 
 ## Algorithms
 

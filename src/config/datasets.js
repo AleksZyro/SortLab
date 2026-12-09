@@ -1,5 +1,7 @@
 export const ARRAY_MIN = 1;
 export const ARRAY_MAX = 64;
+export const VALUE_MIN = -99;
+export const VALUE_MAX = 99;
 export const DEFAULT_SIZE = 28;
 export const DEFAULT_SPEED = 110;
 export const presetOptions = [
@@ -22,9 +24,12 @@ export const presetOptions = [
     id: 'negative',
     label: 'Negative Werte',
     create: (size) =>
-      Array.from({ length: size }, (_, index) => (index % 2 === 0 ? 1 : -1) * ((index * 7) % 41))
+      Array.from(
+        { length: size },
+        (_, index) => (index % 2 === 0 ? 1 : -1) * ((index * 7) % 41) || 0
+      )
   }
 ];
 
-const randomValue = () => Math.floor(Math.random() * 90) + 10;
+const randomValue = () => Math.floor(Math.random() * (VALUE_MAX - 10 + 1)) + 10;
 export const createRandomArray = (size) => Array.from({ length: size }, randomValue);

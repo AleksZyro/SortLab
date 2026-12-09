@@ -1,6 +1,4 @@
-export const ARRAY_INPUT_MAX_LENGTH = 64;
-export const ARRAY_INPUT_MIN_VALUE = -99;
-export const ARRAY_INPUT_MAX_VALUE = 99;
+import { ARRAY_MAX, VALUE_MAX, VALUE_MIN } from '../config/datasets';
 
 export const formatArrayInput = (array) => array.join(', ');
 
@@ -14,15 +12,14 @@ export const parseArrayInput = (input) => {
     };
   }
 
-  if (parts.length > ARRAY_INPUT_MAX_LENGTH) {
+  if (parts.length > ARRAY_MAX) {
     return {
       values: [],
-      error: `${parts.length} Werte eingegeben. Maximal ${ARRAY_INPUT_MAX_LENGTH} sind erlaubt.`
+      error: `${parts.length} Werte eingegeben. Maximal ${ARRAY_MAX} sind erlaubt.`
     };
   }
 
-  const values = parts.map((part) => Number(part));
-  const invalidPart = parts.find((part, index) => !Number.isInteger(values[index]));
+  const invalidPart = parts.find((part) => !/^[+-]?\d+$/.test(part));
 
   if (invalidPart) {
     return {
@@ -31,14 +28,13 @@ export const parseArrayInput = (input) => {
     };
   }
 
-  const outOfRange = values.find(
-    (value) => value < ARRAY_INPUT_MIN_VALUE || value > ARRAY_INPUT_MAX_VALUE
-  );
+  const values = parts.map((part) => Number(part));
+  const outOfRange = values.find((value) => value < VALUE_MIN || value > VALUE_MAX);
 
   if (outOfRange !== undefined) {
     return {
       values: [],
-      error: `${outOfRange} liegt ausserhalb des Bereichs. Werte müssen zwischen ${ARRAY_INPUT_MIN_VALUE} und ${ARRAY_INPUT_MAX_VALUE} liegen.`
+      error: `${outOfRange} liegt ausserhalb des Bereichs. Werte müssen zwischen ${VALUE_MIN} und ${VALUE_MAX} liegen.`
     };
   }
 

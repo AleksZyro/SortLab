@@ -90,10 +90,12 @@ export function VisualizerWorkspace({ active }) {
               ? 'Läuft'
               : playback.isPaused
                 ? 'Pausiert'
-                : 'Bereit'}{' '}
-          · {playback.progress}%
+                : 'Bereit'}
         </p>
-        <progress max={100} value={playback.progress} aria-label="Sortierfortschritt" />
+        <div className="lane-progress">
+          <span aria-hidden="true">{playback.progress}%</span>
+          <progress max={100} value={playback.progress} aria-label="Sortierfortschritt" />
+        </div>
         <StatsPanel visualState={visualState} generationTimeMs={playback.generationTimeMs} />
       </div>
       <AlgorithmInfo explanation={explanation} />

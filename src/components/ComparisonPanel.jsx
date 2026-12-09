@@ -8,10 +8,11 @@ import {
   createRandomArray
 } from '../config/datasets';
 import { usePlayback } from '../hooks/usePlayback';
-import { runAlgorithm, summarizeAlgorithmRun } from '../utils/sortAlgorithms';
+import { runAlgorithm } from '../utils/sortAlgorithms';
 import { createIdleFrame } from '../utils/visualization';
+import { formatArrayInput, parseArrayInput } from '../utils/arrayInput';
 import { createComparisonTimeline } from '../utils/comparison';
-import { AlgorithmSelect, RangeField, PresetButtons } from './Controls';
+import { AlgorithmSelect, DatasetInput, RangeField, PresetButtons } from './Controls';
 import { SortVisualizer } from './SortVisualizer';
 const metrics = [
   ['comparisons', 'Vergleiche'],
@@ -22,17 +23,29 @@ const metrics = [
 export function ComparisonPanel({ active }) {
   const [algorithms, setAlgorithms] = useState(['bubble', 'quick']);
   const [dataset, setDataset] = useState(() => createRandomArray(DEFAULT_SIZE));
+  const [arrayInput, setArrayInput] = useState(() => formatArrayInput(dataset));
+  const [arrayError, setArrayError] = useState('');
   const [speed, setSpeed] = useState(DEFAULT_SPEED);
-  const [summaries, setSummaries] = useState([]);
+  const [runtimes, setRuntimes] = useState([]);
   const playback = usePlayback(speed, active);
   const applyDataset = (values) => {
     setDataset(values);
-    setSummaries([]);
+    setArrayInput(formatArrayInput(values));
+    setArrayError('');
+    setRuntimes([]);
     playback.reset();
+  };
+  const applyCustomDataset = () => {
+    const result = parseArrayInput(arrayInput);
+    if (result.error) {
+      setArrayError(result.error);
+      return;
+    }
+    applyDataset(result.values);
   };
   const selectAlgorithm = (index, key) => {
     setAlgorithms(algorithms.map((value, i) => (i === index ? key : value)));
-    setSummaries([]);
+    setRuntimes([]);
     playback.reset();
   };
   const start = () => {
@@ -40,10 +53,13 @@ export function ComparisonPanel({ active }) {
       playback.resume();
       return;
     }
-    const runs = algorithms.map((key) => runAlgorithm(key, dataset));
-    const timeline = createComparisonTimeline(...runs);
-    setSummaries(algorithms.map((key) => summarizeAlgorithmRun(key, dataset)));
-    playback.start(timeline, 0);
+    const measuredRuns = algorithms.map((key) => {
+      const startedAt = performance.now();
+      const run = runAlgorithm(key, dataset);
+      return { run, runtimeMs: Number((performance.now() - startedAt).toFixed(2)) };
+    });
+    setRuntimes(measuredRuns.map(({ runtimeMs }) => runtimeMs));
+    playback.start(createComparisonTimeline(...measuredRuns.map(({ run }) => run)), 0);
   };
   const timeline = playback.currentFrame;
   return (
@@ -96,9 +112,19 @@ export function ComparisonPanel({ active }) {
             Pausieren
           </button>
           <button
+            type="button"
+            onClick={playback.stepBack}
+            disabled={playback.isPlaying || playback.currentIndex === 0}
+          >
+            Vorheriger Schritt
+          </button>
+          <button type="button" onClick={playback.step} disabled={!playback.isPaused}>
+            Nächster Schritt
+          </button>
+          <button
             onClick={() => {
               playback.reset();
-              setSummaries([]);
+              setRuntimes([]);
             }}
             disabled={!playback.frames.length}
           >
@@ -113,6 +139,17 @@ export function ComparisonPanel({ active }) {
             includeRandom
           />
         </div>
+        <DatasetInput
+          id="compare-array-input"
+          value={arrayInput}
+          error={arrayError}
+          onChange={(value) => {
+            setArrayInput(value);
+            setArrayError('');
+          }}
+          onApply={applyCustomDataset}
+          disabled={playback.isPlaying}
+        />
         <details className="array-preview">
           <summary>Gemeinsamer Ausgangsdatensatz ({dataset.length} Werte)</summary>
           <p>{dataset.join(', ')}</p>
@@ -167,7 +204,7 @@ export function ComparisonPanel({ active }) {
                 Average: {algorithmContent[key].averageCase} · Speicher:{' '}
                 {algorithmContent[key].spaceComplexity}
               </p>
-              <p className="field-hint">Berechnungszeit: {summaries[index]?.runtimeMs ?? '–'} ms</p>
+              <p className="field-hint">Berechnungszeit: {runtimes[index] ?? '–'} ms</p>
             </article>
           );
         })}

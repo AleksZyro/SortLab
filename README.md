@@ -6,7 +6,7 @@ SortLab ist ein interaktives Labor für Sortieralgorithmen. Die React-Anwendung 
 
 ![SortLab Übersicht](docs/assets/sortlab-demo.png)
 
-Wähle ein Beispiel oder gib bis zu 64 Ganzzahlen zwischen −99 und 99 ein. Du kannst die Animation pausieren, fortsetzen oder zwei Verfahren auf derselben Eingabe vergleichen. Pro Takt rückt jede Seite um ein aufgezeichnetes Ereignis vor.
+Wähle in beiden Ansichten ein Beispiel oder gib bis zu 64 Ganzzahlen zwischen −99 und 99 ein. Im Vergleich verwenden beide Verfahren denselben Datensatz. Pausiere die Wiedergabe, um einzelne Ereignisse vorwärts oder rückwärts zu prüfen. Die beiden Vergleichsseiten bleiben dabei synchron.
 
 ## Algorithmen
 
