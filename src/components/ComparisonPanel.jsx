@@ -112,6 +112,16 @@ export function ComparisonPanel({ active }) {
             Pausieren
           </button>
           <button
+            type="button"
+            onClick={playback.stepBack}
+            disabled={playback.isPlaying || playback.currentIndex === 0}
+          >
+            Vorheriger Schritt
+          </button>
+          <button type="button" onClick={playback.step} disabled={!playback.isPaused}>
+            Nächster Schritt
+          </button>
+          <button
             onClick={() => {
               playback.reset();
               setRuntimes([]);
