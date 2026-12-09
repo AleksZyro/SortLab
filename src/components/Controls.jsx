@@ -215,6 +215,14 @@ export function Controls({
         <button
           type="button"
           className="secondary"
+          onClick={playback.stepBack}
+          disabled={playback.isPlaying || playback.currentIndex === 0}
+        >
+          Vorheriger Schritt
+        </button>
+        <button
+          type="button"
+          className="secondary"
           onClick={playback.step}
           disabled={!playback.isPaused}
         >

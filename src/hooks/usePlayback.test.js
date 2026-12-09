@@ -88,3 +88,12 @@ it('steps a paused run forward without starting a timer or stepping past the end
   expect(playbackReducer(last, { type: 'step' })).toBe(last);
   expect(playbackReducer(initialPlaybackState, { type: 'step' })).toBe(initialPlaybackState);
 });
+
+it('steps back from completion and resumes at the newly selected position', () => {
+  const completed = { ...initialPlaybackState, frames, currentIndex: 2 };
+  const rewound = playbackReducer(completed, { type: 'step-back' });
+  expect(rewound).toMatchObject({ currentIndex: 1, isPlaying: false });
+  const playing = playbackReducer(rewound, { type: 'start' });
+  expect(playing).toMatchObject({ currentIndex: 1, isPlaying: true });
+  expect(playbackReducer(playing, { type: 'step-back' })).toBe(playing);
+});

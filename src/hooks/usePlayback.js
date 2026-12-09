@@ -46,6 +46,10 @@ export const playbackReducer = (state, action) => {
       return state.isPlaying || state.currentIndex >= state.frames.length - 1
         ? state
         : { ...state, currentIndex: state.currentIndex + 1 };
+    case 'step-back':
+      return state.isPlaying || !state.currentIndex
+        ? state
+        : { ...state, currentIndex: state.currentIndex - 1 };
     case 'reset':
       return { ...initialPlaybackState };
     default:
@@ -91,6 +95,7 @@ export const usePlayback = (delay, active = true) => {
       start: (frames, generationTimeMs) => dispatch({ type: 'start', frames, generationTimeMs }),
       resume: () => dispatch({ type: 'start' }),
       step: () => dispatch({ type: 'step' }),
+      stepBack: () => dispatch({ type: 'step-back' }),
       pause: () => dispatch({ type: 'pause' }),
       reset: () => dispatch({ type: 'reset' })
     };
