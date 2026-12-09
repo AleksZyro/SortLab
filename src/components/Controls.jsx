@@ -1,6 +1,13 @@
 import { algorithmKeys } from '../utils/sortAlgorithms';
 import { algorithmContent } from '../config/algorithms';
-import { ARRAY_MIN, ARRAY_MAX, createRandomArray, presetOptions } from '../config/datasets';
+import {
+  ARRAY_MIN,
+  ARRAY_MAX,
+  createRandomArray,
+  presetOptions,
+  VALUE_MIN,
+  VALUE_MAX
+} from '../config/datasets';
 const SPEED_MIN = 20;
 const SPEED_MAX = 300;
 const getAlgorithmLabel = (key) => algorithmContent[key]?.title ?? key;
@@ -87,6 +94,36 @@ export const MetricCards = ({ metrics, values, className }) => (
   </>
 );
 
+export function DatasetInput({ id, value, error, onChange, onApply, disabled }) {
+  return (
+    <form
+      className="field"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onApply();
+      }}
+    >
+      <label htmlFor={id}>Eigene Werte</label>
+      <textarea
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        rows={3}
+        disabled={disabled}
+        aria-invalid={Boolean(error)}
+        aria-describedby={id + '-help'}
+      />
+      <p id={id + '-help'} className={error ? 'field-error' : 'field-hint'} aria-live="polite">
+        {error ||
+          `Bis zu ${ARRAY_MAX} ganze Zahlen zwischen ${VALUE_MIN} und ${VALUE_MAX}. Komma, Leerzeichen, Semikolon oder Zeilenumbruch trennen die Werte.`}
+      </p>
+      <button type="submit" className="secondary" disabled={disabled}>
+        Werte übernehmen
+      </button>
+    </form>
+  );
+}
+
 export function Controls({
   algorithm,
   setAlgorithm,
@@ -142,38 +179,17 @@ export function Controls({
         onChange={setSpeed}
       />
 
-      <div className="field">
-        <label htmlFor="array-input">Eigene Werte</label>
-        <textarea
-          id="array-input"
-          value={arrayInput}
-          onChange={(event) => {
-            setArrayInput(event.target.value);
-            setArrayInputError('');
-          }}
-          rows={3}
-          inputMode="numeric"
-          disabled={playback.isPlaying}
-          aria-invalid={Boolean(arrayInputError)}
-          aria-describedby="array-input-help"
-        />
-        <p
-          id="array-input-help"
-          className={arrayInputError ? 'field-error' : 'field-hint'}
-          aria-live="polite"
-        >
-          {arrayInputError ||
-            'Ganze Zahlen mit Komma, Leerschlag, Semikolon oder Zeilenumbruch trennen. Einfügen aus Tabellen ist möglich.'}
-        </p>
-        <button
-          type="button"
-          className="secondary"
-          onClick={handleApplyInput}
-          disabled={playback.isPlaying}
-        >
-          Werte übernehmen
-        </button>
-      </div>
+      <DatasetInput
+        id="array-input"
+        value={arrayInput}
+        error={arrayInputError}
+        onChange={(value) => {
+          setArrayInput(value);
+          setArrayInputError('');
+        }}
+        onApply={handleApplyInput}
+        disabled={playback.isPlaying}
+      />
 
       <div className="preset-grid" aria-label="Datensatz-Presets">
         <PresetButtons size={arraySize} onApply={applyArray} disabled={playback.isPlaying} />
