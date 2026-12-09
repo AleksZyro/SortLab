@@ -215,6 +215,14 @@ export function Controls({
         <button
           type="button"
           className="secondary"
+          onClick={playback.step}
+          disabled={!playback.isPaused}
+        >
+          Nächster Schritt
+        </button>
+        <button
+          type="button"
+          className="secondary"
           onClick={playback.reset}
           disabled={!playback.frames.length}
         >

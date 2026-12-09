@@ -77,3 +77,14 @@ describe('playbackReducer', () => {
     expect(reset).toEqual(initialPlaybackState);
   });
 });
+
+it('steps a paused run forward without starting a timer or stepping past the end', () => {
+  const paused = { ...initialPlaybackState, frames };
+  const next = playbackReducer(paused, { type: 'step' });
+  const last = playbackReducer(next, { type: 'step' });
+
+  expect(next).toMatchObject({ currentIndex: 1, isPlaying: false });
+  expect(last).toMatchObject({ currentIndex: 2, isPlaying: false });
+  expect(playbackReducer(last, { type: 'step' })).toBe(last);
+  expect(playbackReducer(initialPlaybackState, { type: 'step' })).toBe(initialPlaybackState);
+});
