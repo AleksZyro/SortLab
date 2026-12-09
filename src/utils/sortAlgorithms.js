@@ -314,16 +314,3 @@ export const runAlgorithm = (algorithmKey, source, options = {}) => {
     ...run
   };
 };
-
-export const summarizeAlgorithmRun = (algorithmKey, source) => {
-  const start = performance.now();
-  const run = runAlgorithm(algorithmKey, source, { captureEvents: false });
-  const end = performance.now();
-
-  return {
-    key: algorithmKey,
-    ...run.stats,
-    runtimeMs: Number((end - start).toFixed(2)),
-    resultArray: run.result
-  };
-};

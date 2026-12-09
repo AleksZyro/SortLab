@@ -8,7 +8,7 @@ import {
   createRandomArray
 } from '../config/datasets';
 import { usePlayback } from '../hooks/usePlayback';
-import { runAlgorithm, summarizeAlgorithmRun } from '../utils/sortAlgorithms';
+import { runAlgorithm } from '../utils/sortAlgorithms';
 import { createIdleFrame } from '../utils/visualization';
 import { createComparisonTimeline } from '../utils/comparison';
 import { AlgorithmSelect, RangeField, PresetButtons } from './Controls';
@@ -23,16 +23,16 @@ export function ComparisonPanel({ active }) {
   const [algorithms, setAlgorithms] = useState(['bubble', 'quick']);
   const [dataset, setDataset] = useState(() => createRandomArray(DEFAULT_SIZE));
   const [speed, setSpeed] = useState(DEFAULT_SPEED);
-  const [summaries, setSummaries] = useState([]);
+  const [runtimes, setRuntimes] = useState([]);
   const playback = usePlayback(speed, active);
   const applyDataset = (values) => {
     setDataset(values);
-    setSummaries([]);
+    setRuntimes([]);
     playback.reset();
   };
   const selectAlgorithm = (index, key) => {
     setAlgorithms(algorithms.map((value, i) => (i === index ? key : value)));
-    setSummaries([]);
+    setRuntimes([]);
     playback.reset();
   };
   const start = () => {
@@ -40,10 +40,13 @@ export function ComparisonPanel({ active }) {
       playback.resume();
       return;
     }
-    const runs = algorithms.map((key) => runAlgorithm(key, dataset));
-    const timeline = createComparisonTimeline(...runs);
-    setSummaries(algorithms.map((key) => summarizeAlgorithmRun(key, dataset)));
-    playback.start(timeline, 0);
+    const measuredRuns = algorithms.map((key) => {
+      const startedAt = performance.now();
+      const run = runAlgorithm(key, dataset);
+      return { run, runtimeMs: Number((performance.now() - startedAt).toFixed(2)) };
+    });
+    setRuntimes(measuredRuns.map(({ runtimeMs }) => runtimeMs));
+    playback.start(createComparisonTimeline(...measuredRuns.map(({ run }) => run)), 0);
   };
   const timeline = playback.currentFrame;
   return (
@@ -98,7 +101,7 @@ export function ComparisonPanel({ active }) {
           <button
             onClick={() => {
               playback.reset();
-              setSummaries([]);
+              setRuntimes([]);
             }}
             disabled={!playback.frames.length}
           >
@@ -167,7 +170,7 @@ export function ComparisonPanel({ active }) {
                 Average: {algorithmContent[key].averageCase} · Speicher:{' '}
                 {algorithmContent[key].spaceComplexity}
               </p>
-              <p className="field-hint">Berechnungszeit: {summaries[index]?.runtimeMs ?? '–'} ms</p>
+              <p className="field-hint">Berechnungszeit: {runtimes[index] ?? '–'} ms</p>
             </article>
           );
         })}
